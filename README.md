@@ -6,7 +6,7 @@ This is a standalone project. It does not depend on, integrate with, or modify A
 
 ## Install the Windows app
 
-Download **Meta-Lens-1.1.0-x64-setup.exe** from the [latest release](https://github.com/manudella/vgc-meta-lens/releases/latest). Run the installer, then open **Meta Lens** from the Start menu or desktop shortcut. No Node.js, terminal, account, or API key is needed.
+Download **Meta-Lens-1.1.1-x64-setup.exe** from the [latest release](https://github.com/manudella/vgc-meta-lens/releases/latest). Run the installer, then open **Meta Lens** from the Start menu or desktop shortcut. No Node.js, terminal, account, or API key is needed.
 
 A **portable.exe** is also available: run it without installing. Both editions save teams and public-data caches in your Windows user profile, so replacing the executable preserves your workspace. The portable edition is installation-free, not a USB-contained profile. The release is unsigned; Windows may display an unknown-publisher/SmartScreen prompt.
 
@@ -86,7 +86,7 @@ The selected regulation determines the published-team tab and event era. The in-
 
 ## Calculation engine and scope
 
-The runtime uses unmodified MIT-licensed [Nerd of Now / Nimbasa City Post](https://github.com/nerd-of-now/NCP-VGC-Damage-Calculator) Champions calculation scripts, pinned at commit `1369b359b85f0a6343df006acde92cc4a7d07805`. See [vendor provenance](vendor/ncp/PROVENANCE.md). Champions uses level 50, perfect IVs, 0–32 SP per stat, and 66 SP total. EV-labeled Champions pastes with no stat above 32 and a total at most 66 retain their values as SP; conventional large EV spreads convert to equivalent level-50 points. Ambiguous small legacy EV spreads should be converted to explicit SPs before importing; low-IV imports fail explicitly.
+The runtime uses unmodified MIT-licensed [Nerd of Now / Nimbasa City Post](https://github.com/nerd-of-now/NCP-VGC-Damage-Calculator) Champions calculation scripts, pinned at commit `53bf3b252bdda605d2f547cc963fd5180fdf6d5c`. See [vendor provenance](vendor/ncp/PROVENANCE.md). Champions uses level 50, perfect IVs, 0–32 SP per stat, and 66 SP total. EV-labeled Champions pastes with no stat above 32 and a total at most 66 retain their values as SP; conventional large EV spreads convert to equivalent level-50 points. Ambiguous small legacy EV spreads should be converted to explicit SPs before importing; low-IV imports fail explicitly.
 
 The adapter supports Mega forms, items, abilities, stat stages, HP, status, weather, terrain, screens, Helping Hand, Friend Guard, Tailwind, Trick Room initiative, Protect, critical-hit scenarios, doubles spread reduction and move-specific controls. Auto weather/terrain assumes simultaneous entry: the slower setter activates last. Choose an explicit field for speed ties or a different switch sequence. Calculations use the selected evolved form; they do not simulate pre-Mega switch-in abilities.
 

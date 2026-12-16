@@ -59,6 +59,8 @@ ctx.checkBattleBond = (p) => {
 export const STATS = ["hp", "at", "df", "sa", "sd", "sp"];
 export const LABELS = ["HP", "Atk", "Def", "SpA", "SpD", "Spe"];
 export const dex = ctx.POKEDEX_CHAMPIONS;
+// Battle Bond is ranked separately, with the same base stats.
+dex["Greninja-Bond"] = { ...dex.Greninja, ab: "Battle Bond" };
 export const moves = ctx.MOVES_CHAMPIONS;
 export const natures = ctx.NATURES;
 const id = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -71,6 +73,11 @@ const megaByItem = new Map(
 export function speciesName(name) {
   name = sourceSpeciesName(name);
   // Standard source names omit the default form suffix used by the NCP dex.
+  if (name === "Tatsugiri") name = "Tatsugiri-Curly";
+  name = name.replace(
+    /^Tatsugiri-(Curly|Droopy|Stretchy)-Mega$/,
+    "Tatsugiri-Mega",
+  );
   if (name === "Lycanroc") name = "Lycanroc-Midday";
   if (name === "Gourgeist") name = "Gourgeist-Average";
   name = name
@@ -95,6 +102,11 @@ export function baseName(name) {
 }
 export function megaName(name, item) {
   const mega = megaByItem.get(item);
+  if (
+    mega === "Mega Tatsugiri" &&
+    /^Tatsugiri-(Curly|Droopy|Stretchy)$/.test(name)
+  )
+    return mega;
   return mega && baseName(mega) === baseName(name) ? mega : undefined;
 }
 export function validateSet(set) {

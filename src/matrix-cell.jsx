@@ -31,6 +31,18 @@ function KoLabel({ ko, fallback }) {
   );
 }
 export function MatrixCell({ cell: c, mode, own, foe, expanded, onClick }) {
+  if (!c.details?.length || c.details.every((d) => d.error))
+    return (
+      <button
+        className="calc-cell"
+        onClick={onClick}
+        title={c.details?.[0]?.error}
+      >
+        {c.details?.length
+          ? "Calculation unavailable"
+          : "No usable ladder spread"}
+      </button>
+    );
   const both = mode === "both",
     incoming = mode === "incoming",
     p = c.pace || {};

@@ -228,6 +228,26 @@ export async function restore() {
       state.data.config.followLatest = state.data.format === LATEST_METAGAME;
     if (state.data.regulations)
       Object.assign(knownRegulations, state.data.regulations);
+    // Rebuild previously rejected ladder samples immediately after engine upgrades.
+    for (const t of state.data.threats || []) {
+      const d = t.distributions;
+      if (!d?.spreads?.length || t.sets.some((s) => s.kind === "estimated"))
+        continue;
+      const estimates = ladderSets(
+        {
+          is_champions_game: true,
+          selected_pokemon: t.sourceName || t.species,
+          items_list: d.items,
+          moves_list: d.moves,
+          abilities_list: d.abilities,
+          natures_list: d.natures,
+          spreads_list: d.spreads,
+        },
+        state.data.config?.spreadLimit,
+      );
+      t.sets.unshift(...estimates);
+      t.spreadCoverage = estimates.reduce((total, s) => total + s.weight, 0);
+    }
     // Upgrade cached datasets without refetching every ladder set or Poképaste.
     if (state.data.published?.some((t) => !Array.isArray(t.members))) {
       const indexed = new Map(

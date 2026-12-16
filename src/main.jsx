@@ -134,6 +134,7 @@ function App() {
       stored("meta-lens-opponent-source", "Imported opponent"),
     ),
     [data, setData] = useState(null),
+    [connectionError, setConnectionError] = useState(""),
     [status, setStatus] = useState({ running: true, progress: "Connecting" }),
     [cat, setCat] = useState(null),
     [rows, setRows] = useState([]),
@@ -176,6 +177,10 @@ function App() {
   }, [fullMatrix]);
   const openMatchup = (row, index) => {
     if (!team[index] || busy) return;
+    if (!row.sets.length) {
+      setError("No usable sets for " + row.species + ". Check Data & sources.");
+      return;
+    }
     const id = JSON.stringify([
       tab,
       row.id || row.species,
@@ -219,25 +224,38 @@ function App() {
   }, [opponentTeam, opponentSource]);
   useEffect(() => {
     let alive = true;
-    api("catalog")
-      .then((x) => alive && setCat(x))
-      .catch((e) => setError(e.message));
+    let catalogLoaded = false,
+      polling = false;
     let last = "";
     const poll = async () => {
+      if (polling) return;
       try {
+        polling = true;
+        if (!catalogLoaded) {
+          const catalog = await api("catalog");
+          if (!alive) return;
+          setCat(catalog);
+          catalogLoaded = true;
+        }
         const s = await api("state");
         if (!alive) return;
         setStatus(s);
         if (s.updatedAt && s.updatedAt !== last) {
-          last = s.updatedAt;
           const d = await api("data");
+          last = s.updatedAt;
           if (alive) {
             setData(d);
             setSelected(null);
           }
         }
+        if (alive) setConnectionError("");
       } catch (e) {
-        if (alive) setError(e.message);
+        if (alive) {
+          setConnectionError("Connection interrupted. Retrying automatically…");
+          setStatus((previous) => ({ ...previous, running: false }));
+        }
+      } finally {
+        polling = false;
       }
     };
     poll();
@@ -459,28 +477,21 @@ function App() {
             POKÉMON CHAMPIONS <span>{data?.format || LATEST_METAGAME}</span>
           </span>
         </header>
-        <div className={"page " + (isMatrix ? "matrix-page" : "")} data-matrix-window={isMatrix && fullMatrix || undefined}>
+        <div
+          className={"page " + (isMatrix ? "matrix-page" : "")}
+          data-matrix-window={(isMatrix && fullMatrix) || undefined}
+        >
           <div className="page-heading">
             <div>
-              <div className="eyebrow">
-                YOUR TEAM. THE METAGAME. EVERY ROLL.
-              </div>
               <h1>
                 {isVersus
-                  ? "Your team × their team."
+                  ? "Team vs team"
                   : tab === "matchups"
-                    ? "Your team × the meta."
+                    ? "Team vs metagame"
                     : tab === "teams"
-                      ? "Learn from the field."
-                      : "Trace every number."}
+                      ? "Published teams"
+                      : "Data & sources"}
               </h1>
-              <p>
-                {tab === "matchups"
-                  ? "Read the ranges. Find the gaps. Open any cell for the exact matchup."
-                  : tab === "teams"
-                    ? "Tournament teams and creator builds from the VGCPastes repository."
-                    : "Tournament representation, in-game distributions, and published sets — with their sources attached."}
-              </p>
             </div>
             <button
               className="secondary"
@@ -498,6 +509,11 @@ function App() {
               {status.running ? "Refreshing…" : "Refresh data"}
             </button>
           </div>
+          {connectionError && (
+            <div className="alert" role="alert">
+              {connectionError}
+            </div>
+          )}
           {(error || status.error) && (
             <div className="alert" role="alert">
               {error || status.error}
@@ -530,7 +546,14 @@ function App() {
               >
                 Matrix
               </button>
-              {fullMatrix && <button className="window-exit" onClick={() => setFullMatrix(false)}>Exit full window</button>}
+              {fullMatrix && (
+                <button
+                  className="window-exit"
+                  onClick={() => setFullMatrix(false)}
+                >
+                  Exit full window
+                </button>
+              )}
               {matchupTabs.map((t) => (
                 <div className="matchup-tab" key={t.id}>
                   <button
@@ -1012,7 +1035,11 @@ function App() {
                       onChange={(e) => setSort(e.target.value)}
                     >
                       <option value="usage">
-                        {isVersus ? "Opponent team order" : "Tournament usage"}
+                        {isVersus
+                          ? "Opponent team order"
+                          : data?.teamCount
+                            ? "Tournament usage"
+                            : "In-game rank"}
                       </option>
                       <option value="risk">Team survival gaps</option>
                       {opponentKos && (
@@ -1055,9 +1082,13 @@ function App() {
                       : query.trim()
                         ? "Search across all loaded threats"
                         : limit
-                          ? `Top ${limit} by event usage`
+                          ? `Top ${limit} by ${data?.teamCount ? "event usage" : "in-game rank"}`
                           : "Entire loaded metagame"}{" "}
                     · {visible.length} rows
+                    {!isVersus &&
+                      data &&
+                      !data.teamCount &&
+                      " · No tournament sheets in this sample"}
                     {gapsOnly
                       ? ` · no ≥95% ${mode === "incoming" ? "survival" : "OHKO"} option`
                       : ""}
@@ -1281,9 +1312,7 @@ function App() {
             />
           )}
           <footer>
-            <span>
-              META LENS <b> / </b> MADE FOR THE NEXT TURN
-            </span>
+            <span>Meta Lens</span>
             <a
               href="https://github.com/nerd-of-now/NCP-VGC-Damage-Calculator"
               target="_blank"

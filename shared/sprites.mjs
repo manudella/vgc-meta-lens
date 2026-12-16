@@ -1,4 +1,6 @@
 const aliases = {
+  "tatsugiri-curly": "tatsugiri",
+  "greninja-bond": "greninja",
   "kommo-o": "kommoo",
   "aegislash-shield": "aegislash",
   "gourgeist-average": "gourgeist",
@@ -21,6 +23,12 @@ export function spriteId(name) {
   return aliases[value] || value;
 }
 const megaArtwork = {
+  "heatran-mega": 10311,
+  "tatsugiri-mega": 10322,
+  "tatsugiri-curly-mega": 10322,
+  "tatsugiri-droopy-mega": 10323,
+  "tatsugiri-stretchy-mega": 10324,
+  "baxcalibur-mega": 10325,
   "staraptor-mega": 10308,
   "pyroar-mega": 10295,
   "malamar-mega": 10297,
@@ -48,6 +56,12 @@ export function displaySpecies(set, megaItems = {}) {
   if (set.mega === false && set.species.startsWith("Mega "))
     return set.species.slice(5).replace(/ [XYZ]$/, "");
   const mega = megaItems[set.item];
+  if (
+    set.mega !== false &&
+    mega === "Mega Tatsugiri" &&
+    set.species.startsWith("Tatsugiri-")
+  )
+    return set.species + "-Mega";
   const base = (s) =>
     s
       .replace(/^Mega /, "")

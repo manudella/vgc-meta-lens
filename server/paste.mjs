@@ -48,7 +48,11 @@ export function parsePaste(
     };
     for (const line of lines) {
       if (line.startsWith("- ")) set.moves.push(line.slice(2));
-      else if (line.startsWith("Ability:")) set.ability = line.slice(8).trim();
+      else if (line.startsWith("Ability:"))
+        set.ability = line
+          .slice(8)
+          .trim()
+          .replace(/^Lighting Rod$/, "Lightning Rod");
       else if (/ Nature$/i.test(line)) {
         const nature = line.replace(/ Nature$/i, "").toLowerCase();
         set.nature = nature.charAt(0).toUpperCase() + nature.slice(1);

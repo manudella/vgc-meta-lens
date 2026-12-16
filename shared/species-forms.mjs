@@ -26,6 +26,8 @@ export function sourceSpeciesName(name) {
     return `Rotom-${form.split(" ")[0]}`;
   if (species === "Lycanroc" && /^(Midday|Midnight|Dusk) Form$/.test(form))
     return `Lycanroc-${form.split(" ")[0]}`;
+  if (species === "Tatsugiri" && /^(Curly|Droopy|Stretchy) Form$/.test(form))
+    return `${species}-${form.split(" ")[0]}`;
   const cosmetic = {
     "Floette|Eternal Flower": "Floette-Eternal",
     "Sinistcha|Unremarkable Form": "Sinistcha",
